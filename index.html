@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ملاحظات الموظفين (مجهولة) • Anonymous Employee Feedback</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2e; --text:#eef2ff; --muted:#9fb3ff; --accent:#6ea8fe; --ok:#78e08f; --warn:#ffd86b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Noto Sans",Tahoma,Arial; background:var(--bg); color:var(--text);} 
+    .wrap{max-width:900px; margin:auto; padding:24px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:20px}
+    h1{font-size:clamp(1.3rem, 2.5vw, 1.8rem); margin:0 0 10px; line-height:1.4}
+    p.lead{color:var(--muted); margin:0 0 16px}
+    .langbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0 18px}
+    .langbar button{border:1px solid rgba(255,255,255,.18); background:#0f1730; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:600}
+    .langbar button.active{background:var(--accent); color:#071022; border-color:transparent}
+    .notice{background:#0e1a33; border-left:4px solid var(--warn); padding:10px 12px; border-radius:10px; color:#dfe8ff; font-size:.95rem}
+    .grid{display:grid; gap:14px}
+    @media (min-width:800px){ .grid{grid-template-columns:1fr 380px} }
+    .panel{background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px}
+    .panel h3{margin:4px 0 10px; font-size:1.05rem}
+    .small{font-size:.92rem; color:var(--muted)}
+    iframe{width:100%; min-height:78vh; border:0; border-radius:14px; background:#0a142a}
+@media (max-width:640px){ iframe{min-height:86vh} }
+    .btn{display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,.18); background:#0f1730; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; text-decoration:none}
+    .btn:hover{border-color:var(--accent)}
+    .row{display:flex; gap:8px; flex-wrap:wrap}
+    .muted{color:var(--muted)}
+    .foot{opacity:.7; font-size:.85rem; margin-top:14px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 id="title-ar">إرسال ملاحظة/شكوى (مجهولة الهوية)</h1>
+      <h1 id="title-en" class="hidden">Submit Anonymous Feedback / Complaint</h1>
+      <p class="lead" id="lead-ar">هذه الصفحة تتيح للموظفين إرسال الملاحظات والشكاوى <b>دون الإفصاح عن الهوية</b>. لن نطلب أي معلومات شخصية. الرسائل تُحفَظ داخليًا للاطلاع.</p>
+      <p class="lead hidden" id="lead-en">This page allows employees to send feedback/complaints <b>anonymously</b>. No personal information is requested or stored. Submissions are stored internally for review.</p>
+
+      <div class="langbar" role="tablist" aria-label="Language Switcher">
+        <button id="btn-ar" class="active" role="tab" aria-selected="true">العربية</button>
+        <button id="btn-en" role="tab" aria-selected="false">English</button>
+        <span class="muted">|</span>
+        <a class="btn" id="openBtn" target="_blank" rel="noopener">فتح النموذج في تبويب جديد • Open in new tab</a>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <iframe id="formFrame" title="Anonymous Feedback Form"></iframe>
+        </div>
+        <aside class="panel">
+          <h3 id="side-ar">إرشادات مختصرة</h3>
+          <h3 id="side-en" class="hidden">Quick Guidelines</h3>
+          <ul id="bullets-ar" class="small">
+            <li>لا تقم بذكر اسمك أو رقمك داخل الرسالة إن أردت أن تبقى مجهولاً.</li>
+            <li>الرسائل تُراجع بشكل دوري؛ لا توجد قنوات للرد على المُرسل.</li>
+            <li>في حال عدم ظهور النموذج، اضغط «فتح النموذج في تبويب جديد».</li>
+          </ul>
+          <ul id="bullets-en" class="small hidden">
+            <li>Do not include your name or phone number if you wish to remain anonymous.</li>
+            <li>Submissions are reviewed periodically; there is no reply channel.</li>
+            <li>If the form doesn’t display, click “Open in new tab”.</li>
+          </ul>
+
+          <div class="notice" id="notice-ar">
+            ملاحظة: هذه الصفحة تعمل على الجوال والكمبيوتر. في بعض الحالات قد يمنع المتصفح عرض Google Forms داخل الإطار.
+          </div>
+          <div class="notice hidden" id="notice-en">
+            Note: This page is mobile & desktop friendly. Some browsers may block Google Forms in an iframe.
+          </div>
+
+          <div class="foot" id="foot-ar">الخصوصية: لا نجمع أي بيانات تعريفية. الرجاء استخدام المنصة باحترام.</div>
+          <div class="foot hidden" id="foot-en">Privacy: No identifying data is collected. Please use the platform responsibly.</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======= إعداد روابط النماذج =======
+    const FORM_URL_AR = "https://docs.google.com/forms/d/e/1FAIpQLSfnpbCW5DBXkR3qw44cipMitwSgkAa5y4Bh66Psl86zI-cthA/viewform?embedded=true"; // نموذج عربي
+    const FORM_URL_EN = "https://docs.google.com/forms/d/e/1FAIpQLSdZb1AXINAV9VWpu8NF-0ZSfJTgUXCPJwm8BO2rcbPAIK98EA/viewform?embedded=true"; // نموذج إنجليزي
+
+    const el = {
+  frame: document.getElementById('formFrame'),
+  openBtn: document.getElementById('openBtn'),
+  btnAr: document.getElementById('btn-ar'),
+  btnEn: document.getElementById('btn-en'),
+  ar: [document.getElementById('title-ar'),document.getElementById('lead-ar'),document.getElementById('side-ar'),document.getElementById('bullets-ar'),document.getElementById('notice-ar'),document.getElementById('foot-ar')],
+  en: [document.getElementById('title-en'),document.getElementById('lead-en'),document.getElementById('side-en'),document.getElementById('bullets-en'),document.getElementById('notice-en'),document.getElementById('foot-en')]
+};
+
+function isInAppBrowser(){
+  const ua = navigator.userAgent || navigator.vendor || window.opera;
+  return /(FBAN|FBAV|Instagram|Line|Twitter|WhatsApp|Messenger|TikTok|Snapchat|WeChat|Weibo)/i.test(ua);
+}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+}
+
+function showEmbedHint(url){
+  const hint = document.createElement('div');
+  hint.id = 'embed-hint';
+  hint.style = 'margin-top:10px;padding:12px;border-radius:10px;background:#1b2542;color:#dce6ff;line-height:1.7';
+  hint.innerHTML = 'لم يتم تحميل النموذج داخل الصفحة على هذا المتصفح.<br>اضغط الزر <b>فتح النموذج في تبويب جديد</b> لعرضه مباشرة.';
+  const panel = document.querySelector('.panel');
+  const old = document.getElementById('embed-hint'); if(old) old.remove();
+  panel && panel.appendChild(hint);
+}
+
+function ensureLoaded(url){
+  let loaded = false;
+  const onload = ()=>{ loaded = true; const old = document.getElementById('embed-hint'); if(old) old.remove(); };
+  el.frame.addEventListener('load', onload, { once:true });
+  // مهلة قصيرة للكشف عن الحظر
+  setTimeout(()=>{ if(!loaded){ showEmbedHint(url); } }, 1600);
+}
+
+    function switchTo(lang){
+      const isAr = lang === 'ar';
+      document.documentElement.lang = isAr ? 'ar' : 'en';
+      document.documentElement.dir  = isAr ? 'rtl' : 'ltr';
+
+      el.btnAr.classList.toggle('active', isAr);
+      el.btnAr.setAttribute('aria-selected', isAr);
+      el.btnEn.classList.toggle('active', !isAr);
+      el.btnEn.setAttribute('aria-selected', !isAr);
+
+      for(const n of el.ar) n.classList.toggle('hidden', !isAr);
+      for(const n of el.en) n.classList.toggle('hidden', isAr);
+
+      const url = isAr ? FORM_URL_AR : FORM_URL_EN;
+      // خاص بالجوال iOS: افتح الرابط مباشرة (بعض نسخ Safari تمنع التضمين تمامًا)
+      if(isIOS()){
+        window.location.href = url.replace('?embedded=true','');
+        return;
+      }
+      el.frame.src = url;
+      el.openBtn.href = url.replace('?embedded=true','');
+      ensureLoaded(url);
+      if(isInAppBrowser()) { showEmbedHint(url); }
+    }
+
+    el.btnAr.addEventListener('click', ()=>switchTo('ar'));
+    el.btnEn.addEventListener('click', ()=>switchTo('en'));
+
+    switchTo('ar');
+  </script>
+</body>
+</html>
